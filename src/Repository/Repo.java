@@ -61,8 +61,8 @@ public class Repo<T extends Entitate> implements RepoAbs<T> {
                 "elements=" + elements +
                 '}';
     }
-    public void size() {
-        System.out.println(elements.size());
+    public int size() {
+        return elements.size();
 
     }
 }
