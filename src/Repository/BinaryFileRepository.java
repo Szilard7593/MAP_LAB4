@@ -3,69 +3,68 @@ package Repository;
 import Entitati.Entitate;
 import Exceptii.ExceptiiRepo;
 import Exceptii.IdDuplicatExceptie;
+import Repository.Repo;
 
 import java.io.*;
+import java.nio.file.*;
 import java.util.ArrayList;
 
-/**
- * Repository generic care salvează entitățile într-un fișier binar,
- * folosind serializarea obiectelor Java.
- */
 public class BinaryFileRepository<T extends Entitate> extends Repo<T> {
-    private final String fileName;
 
-    public BinaryFileRepository(String fileName) {
-        this.fileName = fileName;
-        try {
-            loadFile();
-        } catch (FileNotFoundException e) {
-            System.out.println("Initializam un repository binar nou (fisier inexistent): " + fileName);
-        } catch (IOException | ClassNotFoundException e) {
-            System.out.println("Eroare la incarcare fisierului binar: " + fileName);
+    private final Path path;
+
+    public BinaryFileRepository(Path path) {
+        this.path = path;
+        load();
+    }
+
+    private void load() {
+        if (!Files.exists(path)) return; // fișierul va fi creat la prima salvare
+        try (ObjectInputStream in = new ObjectInputStream(Files.newInputStream(path))) {
+            var list = (ArrayList<T>) in.readObject();
+            for (T e : list) super.addElement(e);
+        } catch (IOException | ClassNotFoundException | IdDuplicatExceptie e) {
+            throw new ExceptiiRepo("Eroare la încărcare binară din: " + path);
         }
     }
 
+    private void persist() {
+        try {
+            // asigură directorul
+            if (path.getParent() != null) Files.createDirectories(path.getParent());
+            try (ObjectOutputStream out = new ObjectOutputStream(Files.newOutputStream(
+                    path, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING))) {
+                out.writeObject(super.getAll()); // scriem întreaga listă
+            }
+        } catch (IOException e) {
+            throw new ExceptiiRepo("Eroare la salvare binară în: " + path);
+        }
+    }
+
+    // suprascriem toate operațiile ca să persiste automat
     @Override
     public void addElement(T element) throws IdDuplicatExceptie {
         super.addElement(element);
-        try {
-            saveFile();
-        } catch (IOException e) {
-            System.out.println("Eroare la salvarea fișierului binar: " + fileName);
-        }
+        persist();
     }
 
     @Override
-    public void deleteElementById(int id) {
-        super.deleteElementById(id);
-        try {
-            saveFile();
-        } catch (IOException e) {
-            throw new ExceptiiRepo("Eroare la salvarea fișierului binar: " + fileName);
-        }
+    public void updateElement(T newElement) {
+        super.updateElement(newElement);
+        persist();
     }
 
     @Override
-    public void updateElement(T element) {
-        super.updateElement(element);
-        try {
-            saveFile();
-        } catch (IOException e) {
-            throw new ExceptiiRepo("Eroare la salvarea fișierului binar: " + fileName);
-        }
+    public void deleteElement(Integer id) {
+        super.deleteElement(id);
+        persist();
     }
 
-    private void loadFile() throws IOException, ClassNotFoundException {
-        File file = new File(fileName);
-        if (!file.exists()) throw new FileNotFoundException();
-        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(file))) {
-            this.elements = (ArrayList<T>) ois.readObject();
-        }
+    @Override
+    public void deleteElement(T element) {
+        super.deleteElement(element);
+        persist();
     }
 
-    private void saveFile() throws IOException {
-        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(fileName))) {
-            oos.writeObject(this.elements);
-        }
-    }
+
 }

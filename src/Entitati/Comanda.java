@@ -2,18 +2,20 @@ package Entitati;
 
 import java.util.ArrayList;
 import java.util.Date;
+import java.io.Serializable;
 import java.util.List;
 
-public class Comanda extends Entitate {
+public class Comanda extends Entitate implements Serializable {
+    private static final long serialVersionUID = 1L;
+    
     public List<Produs> Produs;
     public Date livrare;
 
-    public Comanda(int ID,List<Produs> Produs, Date livrare) {
+    public Comanda(int ID, List<Produs> Produs, Date livrare) {
         super(ID);
         this.Produs = (Produs == null) ? new ArrayList<>() : Produs;
         this.livrare = livrare;
     }
-
 
     public List<Produs> getProdus() {
         return Produs;

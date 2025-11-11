@@ -1,24 +1,19 @@
 package Entitati;
 
-public class Produs extends Entitate{
+import java.io.Serializable;
 
-    public String categorie;
-    public String nume;
-    public int pret;
+public class Produs extends Entitate implements Serializable {
+    private static final long serialVersionUID = 1L;
+    
+    private String nume;
+    private String categorie;
+    private int pret;
 
-    public Produs(int ID, String categorie, String nume, int pret) {
+    public Produs(int ID, String nume, String categorie, int pret) {
         super(ID);
-        this.categorie = categorie;
         this.nume = nume;
-        this.pret = pret;
-    }
-
-    public String getCategorie() {
-        return categorie;
-    }
-
-    public void setCategorie(String categorie) {
         this.categorie = categorie;
+        this.pret = pret;
     }
 
     public String getNume() {
@@ -27,6 +22,14 @@ public class Produs extends Entitate{
 
     public void setNume(String nume) {
         this.nume = nume;
+    }
+
+    public String getCategorie() {
+        return categorie;
+    }
+
+    public void setCategorie(String categorie) {
+        this.categorie = categorie;
     }
 
     public int getPret() {
@@ -41,10 +44,9 @@ public class Produs extends Entitate{
     public String toString() {
         return "Produs{" +
                 "ID=" + ID +
-                ", categorie='" + categorie + '\'' +
                 ", nume='" + nume + '\'' +
+                ", categorie='" + categorie + '\'' +
                 ", pret=" + pret +
                 '}';
     }
-
 }

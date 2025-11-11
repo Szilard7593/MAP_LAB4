@@ -5,7 +5,7 @@ import Exceptii.IdDuplicatExceptie;
 
 import java.util.ArrayList;
 
-public class Repo<T extends Entitate> extends RepoAbs<T> {
+public abstract class Repo<T extends Entitate> extends RepoAbs<T> {
     public ArrayList<T> elements;
 
     public Repo() {
@@ -71,4 +71,5 @@ public class Repo<T extends Entitate> extends RepoAbs<T> {
                 "elements=" + elements +
                 '}';
     }
+
 }

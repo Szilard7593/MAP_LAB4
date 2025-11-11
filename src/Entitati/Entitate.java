@@ -1,6 +1,10 @@
 package Entitati;
 
-public abstract class Entitate {
+import java.io.Serializable;
+
+public abstract class Entitate implements Serializable {
+    private static final long serialVersionUID = 1L;
+    
     public int ID;
 
     public Entitate(int ID) {
@@ -13,6 +17,7 @@ public abstract class Entitate {
     public int getID() {
         return ID;
     }
+    
     public void setID(int ID) {
         this.ID = ID;
     }
