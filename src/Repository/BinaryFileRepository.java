@@ -3,7 +3,6 @@ package Repository;
 import Entitati.Entitate;
 import Exceptii.ExceptiiRepo;
 import Exceptii.IdDuplicatExceptie;
-import Repository.Repo;
 
 import java.io.*;
 import java.nio.file.*;
@@ -18,6 +17,7 @@ public class BinaryFileRepository<T extends Entitate> extends Repo<T> {
         load();
     }
 
+    @SuppressWarnings("unchecked")
     private void load() {
         if (!Files.exists(path)) return; // fișierul va fi creat la prima salvare
         try (ObjectInputStream in = new ObjectInputStream(Files.newInputStream(path))) {
