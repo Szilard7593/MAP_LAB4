@@ -1,87 +1,88 @@
+import Entitati.*;
+import Exceptii.*;
+import Repository.*;
+import Servicii.*;
 
-import Entitati.Comanda;
-import Entitati.Produs;
-import Exceptii.ExceptiiUI;
-import Exceptii.IdDuplicatExceptie;
-import Interfata.UI;
-import Repository.Repo;
-import Servicii.ServiceComanda;
-import Servicii.ServiceProdus;
-
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.util.*;
 
 public class Main {
-    public static void main(String[] args) throws IdDuplicatExceptie, ExceptiiUI {
-        Repo<Produs> repoProdus = new Repo<>();
-        Repo<Comanda> repoComanda = new Repo<>();
+    public static void main(String[] args) throws Exception {
 
-        ServiceProdus SP = new ServiceProdus(repoProdus);
-        ServiceComanda SC =  new ServiceComanda(repoComanda);
+        // 1️⃣ Citim fișierul settings.properties
+        Properties props = new Properties();
+        try (FileInputStream fis = new FileInputStream("settings.properties")) {
+            props.load(fis);
+        } catch (IOException e) {
+            System.out.println("⚠️ Nu s-a putut citi settings.properties. Se folosesc valori implicite.");
+        }
 
-        Produs p1 = new Produs(1 , "Lactate", "Iaurt" , 4);
-        Produs p2 = new Produs(2 , "Mezeluri", "Salam" , 24);
-        Produs p3 = new Produs(3,"Sucuri", "Coca-cola" , 5);
-        Produs p4 = new Produs(4,"Proteine" , "Pudra proteica", 180);
-        Produs p5 = new Produs(5, "Electronice" , "Iphone",3300);
+        // 2️⃣ Preluăm valorile din fișier (sau fallback default)
+        String fileProdus = props.getProperty("Products", "produse.txt");
+        String fileComanda = props.getProperty("Orders", "comenzi.bin");
 
-        repoProdus.addElement(p1);
-        repoProdus.addElement(p2);
-        repoProdus.addElement(p3);
-        repoProdus.addElement(p4);
-        repoProdus.addElement(p5);
+        // ⚡ Folosim explicit TextFileRepository pentru produse
+        TextFileRepository repoProdus = new TextFileRepository(fileProdus);
 
-        List<Produs> produseComanda1 = new ArrayList<>();
-        produseComanda1.add(p1);
-        produseComanda1.add(p3);
-        produseComanda1.add(p5);
+        // ⚡ Folosim explicit BinaryFileRepository pentru comenzi
+        BinaryFileRepository<Comanda> repoComanda = new BinaryFileRepository<>(fileComanda);
 
-        List<Produs> produseComanda2 = new ArrayList<>();
-        produseComanda2.add(p1);
-        produseComanda2.add(p1);
-        produseComanda2.add(p1);
-        produseComanda2.add(p2);
-        produseComanda2.add(p3);
+        // 3️⃣ Inițializăm serviciile
+        ServiceProdus serviceProdus = new ServiceProdus(repoProdus);
+        ServiceComanda serviceComanda = new ServiceComanda(repoComanda);
 
-        List<Produs> produseComanda3 = new ArrayList<>();
-        produseComanda3.add(p1);
-        produseComanda3.add(p2);
-        produseComanda3.add(p5);
-        produseComanda3.add(p3);
-        produseComanda3.add(p4);
+        // 4️⃣ Adăugăm 5 produse
+        Produs p1 = new Produs(1, "Lactate", "Iaurt", 5);
+        Produs p2 = new Produs(2, "Mezeluri", "Salam", 22);
+        Produs p3 = new Produs(3, "Bauturi", "Cola", 6);
+        Produs p4 = new Produs(4, "Fructe", "Mere", 3);
+        Produs p5 = new Produs(5, "Electronice", "Casti", 150);
 
-        List<Produs> produseComanda4 = new ArrayList<>();
-        produseComanda4.add(p1);
-        produseComanda4.add(p3);
-        produseComanda4.add(p4);
-        produseComanda4.add(p5);
+        try {
+            serviceProdus.addElement(p1);
+            serviceProdus.addElement(p2);
+            serviceProdus.addElement(p3);
+            serviceProdus.addElement(p4);
+            serviceProdus.addElement(p5);
+        } catch (IdDuplicatExceptie e) {
+            System.out.println("⚠️ Produs duplicat: " + e.getMessage());
+        }
 
-        List<Produs> produseComanda5 = new ArrayList<>();
-        produseComanda5.add(p1);
-        produseComanda5.add(p2);
-        produseComanda5.add(p3);
-        produseComanda5.add(p1);
-        produseComanda5.add(p2);
-        produseComanda5.add(p3);
+        // 5️⃣ Creăm 5 comenzi diferite
+        Date azi = new Date();
+        List<Produs> list1 = Arrays.asList(p1, p3);
+        List<Produs> list2 = Arrays.asList(p2, p4, p5);
+        List<Produs> list3 = Arrays.asList(p1, p2, p3);
+        List<Produs> list4 = Arrays.asList(p4, p5);
+        List<Produs> list5 = Arrays.asList(p1, p2, p3, p4, p5);
 
-        Date dataLivrare = new Date();
+        Comanda c1 = new Comanda(1, list1, azi);
+        Comanda c2 = new Comanda(2, list2, azi);
+        Comanda c3 = new Comanda(3, list3, azi);
+        Comanda c4 = new Comanda(4, list4, azi);
+        Comanda c5 = new Comanda(5, list5, azi);
 
-        Comanda c1 = new Comanda(1,produseComanda1,dataLivrare);
-        Comanda c2 = new Comanda(2,produseComanda2,dataLivrare);
-        Comanda c3 = new Comanda(3,produseComanda3,dataLivrare);
-        Comanda c4 = new Comanda(4,produseComanda4,dataLivrare);
-        Comanda c5 = new Comanda(5,produseComanda5,dataLivrare);
+        try {
+            serviceComanda.addComanda(c1);
+            serviceComanda.addComanda(c2);
+            serviceComanda.addComanda(c3);
+            serviceComanda.addComanda(c4);
+            serviceComanda.addComanda(c5);
+        } catch (IdDuplicatExceptie e) {
+            System.out.println("Comandă duplicată: " + e.getMessage());
+        }
 
-        repoComanda.addElement(c1);
-        repoComanda.addElement(c2);
-        repoComanda.addElement(c3);
-        repoComanda.addElement(c4);
-        repoComanda.addElement(c5);
+        // 6️⃣ Afișăm datele pentru verificare
+        System.out.println("=== PRODUSE (text) ===");
+        for (Produs p : serviceProdus.getAllElements()) {
+            System.out.println(p);
+        }
 
-        UI ui = new UI(SC, SP);
-        ui.start();
+        System.out.println("\n=== COMENZI (binar) ===");
+        for (Comanda c : serviceComanda.getAllElements()) {
+            System.out.println(c);
+        }
 
-    }
-
-}
+        // 7️⃣ Pornește UI (opțional
+    }}
