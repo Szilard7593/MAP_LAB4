@@ -26,7 +26,7 @@ public class Main {
 
         // 3️⃣ Creăm repo-urile
         // Produse în fișier text
-        TextFileRepository repoProdus = new TextFileRepository(fileProdus);
+        TextFileRepository repoProdus = new TextFileRepository((fileProdus));
         // Comenzi în fișier binar
         BinaryFileRepository<Comanda> repoComanda = new BinaryFileRepository<>(Path.of(fileComanda));
 

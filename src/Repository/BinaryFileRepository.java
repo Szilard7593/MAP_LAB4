@@ -55,8 +55,8 @@ public class BinaryFileRepository<T extends Entitate> extends Repo<T> {
     }
 
     @Override
-    public void deleteElement(Integer id) {
-        super.deleteElement(id);
+    public void deleteElementById(int id) {
+        super.deleteElementById(id);
         persist();
     }
 

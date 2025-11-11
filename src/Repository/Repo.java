@@ -5,7 +5,7 @@ import Exceptii.IdDuplicatExceptie;
 
 import java.util.ArrayList;
 
-public abstract class Repo<T extends Entitate> extends RepoAbs<T> {
+public abstract class Repo<T extends Entitate> implements RepoAbs<T> {
     public ArrayList<T> elements;
 
     public Repo() {
@@ -19,16 +19,6 @@ public abstract class Repo<T extends Entitate> extends RepoAbs<T> {
             }
         }
         elements.add(element);
-    }
-
-
-    public void deleteElement(Integer id) {
-        for (int i = 0; i < elements.size(); i++) {
-            if (elements.get(i).getID() == id) {
-                elements.remove(i);
-                i--;
-            }
-        }
     }
 
     public void deleteElement(T element) {

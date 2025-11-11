@@ -1,12 +1,11 @@
 package Repository;
 
-import Entitati.Entitate;
 import Entitati.Produs;
 import Exceptii.ExceptiiRepo;
 import Exceptii.IdDuplicatExceptie;
 
 import java.io.*;
-import java.util.ArrayList;
+import java.nio.file.Path;
 
 /**
  * Repository care salvează produsele într-un fișier text (CSV).
@@ -82,7 +81,7 @@ public class TextFileRepository extends Repo<Produs> {
         try (FileWriter fw = new FileWriter(fileName);
              BufferedWriter bw = new BufferedWriter(fw)) {
             for (Produs p : this.elements) {
-                bw.write(p.getID() + "," + p.getCategorie() + "," + p.getNume() + "," + p.getPret() + "\r\n");
+                bw.write(p.getID() + "," + p.getNume() + "," + p.getCategorie() + "," + p.getPret() + "\r\n");
             }
         }
     }

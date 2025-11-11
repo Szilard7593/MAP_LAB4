@@ -1,1 +1,1 @@
-3,dawd,dawdawd,2
+3,Lapte,KAFKA,1
