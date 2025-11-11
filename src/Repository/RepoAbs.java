@@ -12,5 +12,6 @@ public interface RepoAbs<T extends Entitate> {
     void updateElement(T element);
     T findById(int id);
     List<T> getAll();
+    void size();
 
 }

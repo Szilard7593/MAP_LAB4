@@ -1,1 +1,1 @@
-3,Lapte,KAFKA,1
+3,Kafka On shore,2eaw,2

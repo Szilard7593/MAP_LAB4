@@ -12,7 +12,6 @@ import java.util.*;
 public class Main {
     public static void main(String[] args) throws Exception {
 
-        // 1️⃣ Citim fișierul settings.properties
         Properties props = new Properties();
         try (FileInputStream fis = new FileInputStream("settings.properties")) {
             props.load(fis);
@@ -20,31 +19,39 @@ public class Main {
             System.out.println(" Nu s-a putut citi settings.properties. Se folosesc valori implicite.");
         }
 
-        // 2️⃣ Nume fișiere pentru repo-uri
         String fileProdus = props.getProperty("Products", "produse.txt");
         String fileComanda = props.getProperty("Orders", "comenzi.bin");
 
-        // 3️⃣ Creăm repo-urile
-        // Produse în fișier text
+        String repoType = props.getProperty("Repository", "memory").toLowerCase();
+        /*
+
+
+        Repo<Produs> produsRepo = switch (repoType ) {
+            case "memory" -> new Repo<>();
+            case "binary" -> new BinaryFileRepository<>(Path.of(fileProdus));
+            case "text" -> new TextFileRepository(fileProdus);
+            default -> throw new IllegalArgumentException("Tip repo necunoscut pentru produse: " + repoType);
+        };
+
+        Repo<Comanda> comandaRepo = switch (repoType) {
+            case "memory" -> new Repo<>();
+            case "binary" -> new BinaryFileRepository<>(Path.of(fileComanda));
+            case "text" -> new TextFileRepository(fileComanda);
+            default -> throw new IllegalArgumentException("Tip repo necunoscut pentru comenzi: " + repoType );
+        };
+        ServiceComanda serviceComanda = new ServiceComanda(comandaRepo);
+        ServiceProdus serviceProdus = new ServiceProdus(produsRepo);
+
+        UI ui = new UI(serviceComanda, serviceProdus);
+        ui.start();
+         */
         TextFileRepository repoProdus = new TextFileRepository((fileProdus));
-        // Comenzi în fișier binar
         BinaryFileRepository<Comanda> repoComanda = new BinaryFileRepository<>(Path.of(fileComanda));
 
-        // 4️⃣ Creăm serviciile
-        ServiceProdus serviceProdus = new ServiceProdus(repoProdus);
         ServiceComanda serviceComanda = new ServiceComanda(repoComanda);
+        ServiceProdus serviceProdus = new ServiceProdus(repoProdus);
 
-        // 5️⃣ Populăm repo-urile doar dacă sunt goale (altfel nu putem porni UI-ul din cauza ID-urilor duplicate)
-        for (Produs p : repoProdus.getAll()) {
-            System.out.println(p);
-        }
-
-        for (Comanda c : repoComanda.getAll()) {
-            System.out.println(c);
-        }
-
-        // 6️⃣ Pornim UI-ul
         UI ui = new UI(serviceComanda, serviceProdus);
-        ui.start();  // <-- acum funcționează perfect
+        ui.start();
     }
 }
