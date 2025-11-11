@@ -3,8 +3,7 @@ package Entitati;
 import java.io.Serializable;
 
 public class Produs extends Entitate implements Serializable {
-    private static final long serialVersionUID = 1L;
-    
+
     private String nume;
     private String categorie;
     private int pret;

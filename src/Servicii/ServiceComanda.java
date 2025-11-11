@@ -18,11 +18,6 @@ public class ServiceComanda {
         repo.addElement(comanda);
     }
 
-    public void deleteComanda(Comanda comanda)
-    {
-        repo.deleteElement(comanda);
-    }
-
     public ArrayList<Comanda> getAllElements()
     {
         return repo.getAll();
@@ -38,14 +33,12 @@ public class ServiceComanda {
         repo.deleteElementById(id);
     }
 
-
     @Override
     public String toString() {
         return "ServiceComanda{" +
                 "repo=" + repo +
                 '}';
     }
-
 
     public Comanda findById(int id) {
         return repo.findById(id);

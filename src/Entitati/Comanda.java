@@ -6,8 +6,7 @@ import java.io.Serializable;
 import java.util.List;
 
 public class Comanda extends Entitate implements Serializable {
-    private static final long serialVersionUID = 1L;
-    
+
     public List<Produs> Produs;
     public Date livrare;
 

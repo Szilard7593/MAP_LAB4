@@ -3,8 +3,7 @@ package Entitati;
 import java.io.Serializable;
 
 public abstract class Entitate implements Serializable {
-    private static final long serialVersionUID = 1L;
-    
+
     public int ID;
 
     public Entitate(int ID) {

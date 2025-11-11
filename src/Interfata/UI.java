@@ -42,7 +42,7 @@ public class UI {
                 case 3 -> addProdus();
                 case 4 -> addComanda();
                 case 5 -> updateProdus();
-                //case 6 -> updateComanda(); //TODO
+                case 6 -> updateComanda();
                 case 7 -> deleteProdus();
                 case 8 -> deleteComanda();
 
@@ -225,6 +225,10 @@ public class UI {
         System.out.println("6.Update la o comanda");
         System.out.println("7.Stergere produs");
         System.out.println("8.Stergere comanda");
+    }
+
+    private void updateComanda() {
+
     }
 
 
