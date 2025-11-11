@@ -87,6 +87,7 @@ class ComandaTest {
         produse.add(p2);
         produse.add(p3);
         Comanda comanda = new Comanda(1,produse,null);
+        assertEquals("Comanda{ID=1, Produs=[Produs{ID=1, nume='Lactate', categorie='Iaurt', pret=4}, Produs{ID=2, nume='Mezeluri', categorie='Salam', pret=24}, Produs{ID=3, nume='Sucuri', categorie='Coca-cola', pret=5}], livrare=null}",comanda.toString());
 
 
 

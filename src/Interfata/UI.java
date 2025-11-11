@@ -1,4 +1,3 @@
-
 package Interfata;
 
 import Entitati.Comanda;
@@ -53,12 +52,12 @@ public class UI {
         }
     }
 
-    private void deleteProdus() throws InputMismatchException{
+    private void deleteProdus() throws InputMismatchException {
         try {
             System.out.println("Introduceti id-ul produsului pe care doriti sa-l stergeti:");
             int id = scanner.nextInt();
             Produs produs = serviceProdus.findById(id);
-            if ( produs == null) {
+            if (produs == null) {
                 System.out.println("Produsul nu exista");
                 return;
             }
@@ -66,8 +65,7 @@ public class UI {
             serviceProdus.deletebyID(id);
 
 
-        }
-        catch (InputMismatchException e) {
+        } catch (InputMismatchException e) {
             scanner.nextLine();
             System.out.println(e.getMessage());
         }
@@ -85,16 +83,13 @@ public class UI {
             if (comanda == null) {
                 throw new ExceptiiUI("Comanda cu id-ul" + id + "nu exista");
             }
-            serviceComanda.deleteComandaByid(id); }
-        catch (ExceptiiUI e) {
+            serviceComanda.deleteComandaByid(id);
+        } catch (ExceptiiUI e) {
             System.out.println(e.getMessage());
-        }
-        catch (InputMismatchException e) {
+        } catch (InputMismatchException e) {
             scanner.nextLine();
             System.out.println("Introduceti un numar");
-        }
-
-        catch (Exception e) {
+        } catch (Exception e) {
             System.out.println("Eroare la introducerea id-ului");
         }
     }
@@ -175,8 +170,8 @@ public class UI {
             }
         }
         try {
-            serviceComanda.addComanda(new Comanda(id, produs, date));}
-        catch (IdDuplicatExceptie e) {
+            serviceComanda.addComanda(new Comanda(id, produs, date));
+        } catch (IdDuplicatExceptie e) {
             System.out.println(e.getMessage());
         }
         System.out.println("Comanda a fost adauga cu succes! Yuppppppy");
@@ -200,8 +195,8 @@ public class UI {
             int pret = scanner.nextInt();
             scanner.nextLine();
 
-            serviceProdus.addElement(new Produs(id, nume, categorie, pret));}
-        catch (IdDuplicatExceptie e) {
+            serviceProdus.addElement(new Produs(id, nume, categorie, pret));
+        } catch (IdDuplicatExceptie e) {
             System.out.println(e.getMessage());
 
         }

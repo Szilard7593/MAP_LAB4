@@ -23,8 +23,16 @@ class EntitateTest {
 
     @Test
     void testToString() {
-        Produs p1 = new Produs(1,"test","test",10);
-        assertEquals("Produs{ID=1, nume='test', categorie='test', pret=10}",p1.toString());
+        Entitate e1 = new Entitate(1) {
+        };
+        assertEquals("Entitate{ID=1}",e1.toString());
+    }
+    @Test
+    void testEquals() {
+        IllegalArgumentException ex = assertThrowsExactly(IllegalArgumentException.class, () -> {
+            new Produs(-5, "Laptop", "d,",4);
+        });
+        assertEquals("ID negativ", ex.getMessage());
     }
 
 }
