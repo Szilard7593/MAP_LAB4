@@ -21,12 +21,12 @@ public class Main {
 
         String fileProdus = props.getProperty("Products", "produse.txt");
         String fileComanda = props.getProperty("Orders", "comenzi.bin");
+        String repoType = props.getProperty("RepositoryComanda", "memory").toLowerCase();
+        String repoType2 = props.getProperty("RepositoryProdus", "text").toLowerCase();
 
-        String repoType = props.getProperty("Repository", "memory").toLowerCase();
-        /*
 
 
-        Repo<Produs> produsRepo = switch (repoType ) {
+        Repo<Produs> produsRepo = switch (repoType2 ) {
             case "memory" -> new Repo<>();
             case "binary" -> new BinaryFileRepository<>(Path.of(fileProdus));
             case "text" -> new TextFileRepository(fileProdus);
@@ -36,7 +36,6 @@ public class Main {
         Repo<Comanda> comandaRepo = switch (repoType) {
             case "memory" -> new Repo<>();
             case "binary" -> new BinaryFileRepository<>(Path.of(fileComanda));
-            case "text" -> new TextFileRepository(fileComanda);
             default -> throw new IllegalArgumentException("Tip repo necunoscut pentru comenzi: " + repoType );
         };
         ServiceComanda serviceComanda = new ServiceComanda(comandaRepo);
@@ -44,8 +43,8 @@ public class Main {
 
         UI ui = new UI(serviceComanda, serviceProdus);
         ui.start();
-         */
 
+        /*
         TextFileRepository repoProdus = new TextFileRepository((fileProdus));
         BinaryFileRepository<Comanda> repoComanda = new BinaryFileRepository<>(Path.of(fileComanda));
 
@@ -54,5 +53,7 @@ public class Main {
 
         UI ui = new UI(serviceComanda, serviceProdus);
         ui.start();
+
+         */
     }
 }
