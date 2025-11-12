@@ -223,8 +223,57 @@ public class UI {
     }
 
     private void updateComanda() {
+        try {
+            System.out.println("Introduceti ID-ul comenzii pe care doriti sa o modificati:");
+            int id = scanner.nextInt();
+            scanner.nextLine();
 
+            Comanda comanda = serviceComanda.findById(id);
+            if (comanda == null) {
+                System.out.println("Comanda nu exista!");
+                return;
+            }
+
+            // Display existing products in the order
+            System.out.println("Produsele actuale din comanda:");
+            comanda.getProdus().forEach(System.out::println);
+
+            // Ask if user wants to modify products
+            System.out.println("Doriti sa modificati lista de produse? (da/nu)");
+            String raspuns = scanner.nextLine().trim().toLowerCase();
+
+            if (raspuns.equals("da")) {
+                List<Produs> produseNoi = new ArrayList<>();
+
+                boolean adaugare = true;
+                while (adaugare) {
+                    System.out.println("Introduceti ID-ul produsului dorit (0 pentru a opri):");
+                    int idProdus = scanner.nextInt();
+                    scanner.nextLine();
+
+                    if (idProdus == 0) {
+                        adaugare = false;
+                    } else {
+                        Produs produsGasit = serviceProdus.findById(idProdus);
+                        if (produsGasit != null) {
+                            produseNoi.add(produsGasit);
+                            System.out.println("Produs adaugat: " + produsGasit.getNume());
+                        } else {
+                            System.out.println("Produsul cu acest ID nu exista!");
+                        }
+                    }
+                }
+
+                if (!produseNoi.isEmpty()) {
+                    comanda.setProdus(produseNoi);
+                    serviceComanda.updateComanda(comanda);
+
+                }}} catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+
+            }
     }
 
 
-}
+
