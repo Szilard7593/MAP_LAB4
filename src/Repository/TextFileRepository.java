@@ -70,7 +70,9 @@ public class TextFileRepository extends Repo<Produs> {
                     int pret = Integer.parseInt(tokens[3]);
                     try {
                         this.addElement(new Produs(id, categorie, nume, pret));
-                    } catch (IdDuplicatExceptie ignored) {}
+                    } catch (IdDuplicatExceptie e) {
+                        System.out.println("Id-urile duplicate au fost ignorate, deoarece entitatile deja exista");
+                    }
                 }
                 line = br.readLine();
             }
