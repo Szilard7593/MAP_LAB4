@@ -1,0 +1,17 @@
+[33mf3baac0[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m HEAD@{0}: reset: moving to HEAD
+[33mf3baac0[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m HEAD@{1}: commit: Prezentat, sper ca nu l-am stricat intretimp
+[33maa173b5[m HEAD@{2}: commit: Everything functioneaza
+[33m70f2710[m HEAD@{3}: commit: Functioneaza aproape perfect-necesita lucru la citirea properties
+[33m8530f41[m HEAD@{4}: commit: Coverage 74% peste toate clasele
+[33m0399dc2[m HEAD@{5}: commit: Mai ii nevoie de teste la repo
+[33m207a6ff[m HEAD@{6}: commit: Mai avem nevoie de teste
+[33m856bd19[m HEAD@{7}: commit: Deocamdata ok
+[33mba6d1c3[m HEAD@{8}: commit: Mici modificari
+[33m8624239[m HEAD@{9}: reset: moving to 8624239
+[33m8624239[m HEAD@{10}: reset: moving to HEAD
+[33m8624239[m HEAD@{11}: commit: -
+[33m26c5783[m HEAD@{12}: commit: Deocamdata functioneaza, TODO Update comanda
+[33m34018f9[m HEAD@{13}: commit: Ceva aparent merge
+[33mf07f3df[m HEAD@{14}: commit: Work in progress
+[33m1e2f6b7[m HEAD@{15}: commit: Am transferat tot de la lab-ul trecut
+[33mc75080b[m HEAD@{16}: clone: from https://github.com/cs-ubbcluj-ro/a3-Szilard7593.git
