@@ -36,5 +36,6 @@
     </orderEntry>
     <orderEntry type="library" name="xerial.sqlite.jdbc" level="project" />
     <orderEntry type="library" name="github.javafaker" level="project" />
+    <orderEntry type="library" name="openjfx.javafx.fxml" level="project" />
   </component>
 </module>

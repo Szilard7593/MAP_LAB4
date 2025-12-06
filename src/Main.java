@@ -3,6 +3,7 @@ import Exceptii.*;
 import Interfata.UI;
 import Repository.*;
 import Servicii.*;
+import javafx.application.Application;
 
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -11,7 +12,7 @@ import java.util.*;
 
 public class Main {
     public static void main(String[] args) throws Exception {
-
+        /*
         Properties props = new Properties();
         try (FileInputStream fis = new FileInputStream("settings.properties")) {
             props.load(fis);
@@ -31,6 +32,7 @@ public class Main {
             case "binary" -> new BinaryFileRepository<>(Path.of(fileProdus));
             case "text" -> new TextFileRepository(fileProdus);
             case "database", "sql" -> new SQLRepository(fileProdus);
+            case "hibernate" -> to implement
             default -> throw new IllegalArgumentException("Tip repo necunoscut pentru produse: " + repoType2);
         };
 
@@ -38,6 +40,7 @@ public class Main {
             case "memory" -> new Repo<>();
             case "binary" -> new BinaryFileRepository<>(Path.of(fileComanda));
             case "database", "sql" -> new SQLRepository_C(fileProdus);
+            case "hibernate" -> to implement
             default -> throw new IllegalArgumentException("Tip repo necunoscut pentru comenzi: " + repoType );
         };
 
@@ -56,6 +59,10 @@ public class Main {
 
         UI ui = new UI(serviceComanda, serviceProdus);
         ui.start();
+        */
+
+
+        Application.launch(GUI.class, args);
 
         /*
         TextFileRepository repoProdus = new TextFileRepository((fileProdus));

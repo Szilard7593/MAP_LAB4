@@ -66,7 +66,7 @@ public class DataGenerator {
                 int idComanda = repoComanda.size() + 1;
 
                 // 2. Generam o data aleatorie in trecut (ex: ultimele 30 zile)
-                java.util.Date dataLivrare = faker.date().past(30, TimeUnit.DAYS);
+                java.util.Date dataLivrare = faker.date().past(90, TimeUnit.DAYS);
 
                 // 3. Alegem produse aleatorii pentru aceasta comanda
                 List<Produs> produseComanda = new ArrayList<>();
