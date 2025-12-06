@@ -3,5 +3,6 @@
   <component name="DataSourcePerFileMappings">
     <file url="file://$APPLICATION_CONFIG_DIR$/consoles/db/50ff7969-e43b-46a6-8cf7-75a3af7d96d8/console.sql" value="50ff7969-e43b-46a6-8cf7-75a3af7d96d8" />
     <file url="file://$APPLICATION_CONFIG_DIR$/consoles/db/50ff7969-e43b-46a6-8cf7-75a3af7d96d8/console_1.sql" value="50ff7969-e43b-46a6-8cf7-75a3af7d96d8" />
+    <file url="file://$APPLICATION_CONFIG_DIR$/consoles/db/50ff7969-e43b-46a6-8cf7-75a3af7d96d8/console_2.sql" value="50ff7969-e43b-46a6-8cf7-75a3af7d96d8" />
   </component>
 </project>

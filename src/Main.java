@@ -26,11 +26,12 @@ public class Main {
 
 
 
-        Repo<Produs> produsRepo = switch (repoType2 ) {
+        Repo<Produs> produsRepo = switch (repoType2) {
             case "memory" -> new Repo<>();
             case "binary" -> new BinaryFileRepository<>(Path.of(fileProdus));
             case "text" -> new TextFileRepository(fileProdus);
-            default -> throw new IllegalArgumentException("Tip repo necunoscut pentru produse: " + repoType);
+            case "database", "sql" -> new SQLRepository(fileProdus);
+            default -> throw new IllegalArgumentException("Tip repo necunoscut pentru produse: " + repoType2);
         };
 
         Repo<Comanda> comandaRepo = switch (repoType) {
