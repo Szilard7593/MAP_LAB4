@@ -40,6 +40,17 @@ public class Main {
             case "database", "sql" -> new SQLRepository_C(fileProdus);
             default -> throw new IllegalArgumentException("Tip repo necunoscut pentru comenzi: " + repoType );
         };
+
+        if (produsRepo.size() < 100) {
+            // Dacă ai pus DataGenerator în pachetul Utils, va trebui să îi dai import
+            utils.DataGenerator.generateRandomProducts(100, produsRepo);
+        }
+
+        if (comandaRepo.size() < 100) {
+            utils.DataGenerator.generateRandomOrders(100,comandaRepo,produsRepo);
+        }
+
+
         ServiceComanda serviceComanda = new ServiceComanda(comandaRepo);
         ServiceProdus serviceProdus = new ServiceProdus(produsRepo);
 

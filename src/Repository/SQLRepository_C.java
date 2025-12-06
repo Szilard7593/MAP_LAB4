@@ -237,4 +237,82 @@ public class SQLRepository_C extends Repo<Comanda> {
         }
         return 0;
     }
+
+    // RAPORT 1: Prodse pe categorii
+    public ArrayList<String> raportCategorii() {
+        ArrayList<String> linii = new ArrayList<>();
+        String sql = "SELECT p.categorie, COUNT(oi.product_id) as nr " +
+                "FROM order_items oi " +
+                "JOIN products p ON oi.product_id = p.id " +
+                "GROUP BY p.categorie " +
+                "ORDER BY nr DESC";
+
+        try (Connection conn = DriverManager.getConnection(dbUrl);
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+
+            while (rs.next()) {
+                // Formatam direct aici textul: "Electronice: 5 comenzi"
+                String linie = rs.getString("categorie") + ": " + rs.getInt("nr") + " produse comandate";
+                linii.add(linie);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            linii.add("Eroare la baza de date: " + e.getMessage());
+        }
+        return linii;
+    }
+
+    // RAPORT 2: Luni profitabile
+    public ArrayList<String> raportLuni() {
+        ArrayList<String> linii = new ArrayList<>();
+        // Extragem luna (01, 02...) si suma totala
+        String sql = "SELECT strftime('%m', o.livrare / 1000, 'unixepoch') as luna, " +
+                "SUM(p.pret) as total " +
+                "FROM orders o " +
+                "JOIN order_items oi ON o.id = oi.order_id " +
+                "JOIN products p ON oi.product_id = p.id " +
+                "WHERE o.livrare IS NOT NULL " +
+                "GROUP BY luna " +
+                "ORDER BY total DESC";
+
+        try (Connection conn = DriverManager.getConnection(dbUrl);
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+
+            while (rs.next()) {
+                String luna = rs.getString("luna");
+                int bani = rs.getInt("total");
+                // Afisam simplu: "Luna 05: 1500 RON"
+                linii.add("Luna " + luna + ": " + bani + " RON incasari");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return linii;
+    }
+
+    // RAPORT 3: Top Produse dupa bani
+    public ArrayList<String> raportProduse() {
+        ArrayList<String> linii = new ArrayList<>();
+        String sql = "SELECT p.nume, SUM(p.pret) as total " +
+                "FROM order_items oi " +
+                "JOIN products p ON oi.product_id = p.id " +
+                "GROUP BY p.id " +
+                "ORDER BY total DESC";
+
+        try (Connection conn = DriverManager.getConnection(dbUrl);
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+
+            while (rs.next()) {
+                String nume = rs.getString("nume");
+                int bani = rs.getInt("total");
+                linii.add(nume + " -> Total generat: " + bani + " RON");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return linii;
+    }
 }
