@@ -37,6 +37,7 @@ public class Main {
         Repo<Comanda> comandaRepo = switch (repoType) {
             case "memory" -> new Repo<>();
             case "binary" -> new BinaryFileRepository<>(Path.of(fileComanda));
+            case "database", "sql" -> new SQLRepository_C(fileProdus);
             default -> throw new IllegalArgumentException("Tip repo necunoscut pentru comenzi: " + repoType );
         };
         ServiceComanda serviceComanda = new ServiceComanda(comandaRepo);
