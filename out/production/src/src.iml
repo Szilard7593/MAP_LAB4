@@ -3,8 +3,12 @@
   <component name="FacetManager">
     <facet type="hibernate" name="Hibernate">
       <configuration>
-        <datasource-map />
-        <naming-strategy-map />
+        <datasource-map>
+          <unit-entry name="hibernate.cfg.xml" />
+        </datasource-map>
+        <naming-strategy-map>
+          <unit-entry name="hibernate.cfg.xml" />
+        </naming-strategy-map>
         <deploymentDescriptor name="hibernate.cfg.xml" url="file://$MODULE_DIR$/hibernate.cfg.xml" />
       </configuration>
     </facet>
@@ -47,5 +51,8 @@
     <orderEntry type="library" name="github.javafaker" level="project" />
     <orderEntry type="library" name="openjfx.javafx.fxml" level="project" />
     <orderEntry type="library" name="hibernate.orm.community.dialects" level="project" />
+    <orderEntry type="library" name="mongodb.driver.sync" level="project" />
+    <orderEntry type="library" name="redis.clients.jedis" level="project" />
+    <orderEntry type="library" name="google.code.gson" level="project" />
   </component>
 </module>

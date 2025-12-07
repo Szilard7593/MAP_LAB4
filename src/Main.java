@@ -35,6 +35,7 @@ public class Main {
                 case "text" -> new TextFileRepository(fileProdus);
                 case "database", "sql" -> new SQLRepository(fileProdus);
                 case "hibernate" -> new HibernateRepo<>(Produs.class);
+                case "nosql", "redis" -> new RedisRepository<>(Produs.class);
                 default -> throw new IllegalArgumentException("Tip repo necunoscut pentru produse: " + repoType2);
             };
 

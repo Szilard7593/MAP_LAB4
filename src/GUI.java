@@ -60,7 +60,6 @@ public class GUI extends Application {
         stage.show();
     }
 
-    // --- TAB 1: PRODUSE ---
     private VBox createProduseLayout() {
         // Coloane Tabel
         TableColumn<Produs, Integer> colId = new TableColumn<>("ID");
@@ -114,7 +113,6 @@ public class GUI extends Application {
         return layout;
     }
 
-    // --- TAB 2: COMENZI ---
     private VBox createComenziLayout() {
         TableColumn<Comanda, Integer> colId = new TableColumn<>("ID Comanda");
         colId.setCellValueFactory(new PropertyValueFactory<>("ID"));
@@ -172,7 +170,6 @@ public class GUI extends Application {
         return layout;
     }
 
-    // --- TAB 3: RAPOARTE ---
     private VBox createRapoarteLayout() {
         textRapoarte.setEditable(false);
         textRapoarte.setStyle("-fx-font-family: 'monospaced';");
@@ -208,7 +205,6 @@ public class GUI extends Application {
         }
     }
 
-    // --- UTILS ---
     private void refreshProduse() {
         ObservableList<Produs> data = FXCollections.observableArrayList(serviceProdus.getAllElements());
         tableProduse.setItems(data);
@@ -230,7 +226,6 @@ public class GUI extends Application {
         alert.showAndWait();
     }
 
-    // Această metodă duplică logica din Main.java pentru a asigura că GUI-ul funcționează independent
     private void initServices() {
         Properties props = new Properties();
         try (FileInputStream fis = new FileInputStream("settings.properties")) {
@@ -242,7 +237,6 @@ public class GUI extends Application {
         String fileProdus = props.getProperty("Products", "produse.db");
         String repoType = props.getProperty("RepositoryProdus", "text").toLowerCase();
 
-        // 1. Repo Produse
         Repo<Produs> produsRepo;
         if (repoType.contains("database") || repoType.contains("sql")) {
             produsRepo = new SQLRepository(fileProdus);
@@ -256,11 +250,9 @@ public class GUI extends Application {
             produsRepo = new TextFileRepository(fileProdus);
         }
 
-        // 2. Repo Comenzi
         Repo<Comanda> comandaRepo;
         if (repoType.contains("database") || repoType.contains("sql")) {
             comandaRepo = new Repository.SQLRepository_C(fileProdus);
-            // Populare automata daca e gol
             if (comandaRepo.size() == 0) utils.DataGenerator.generateRandomOrders(50, comandaRepo, produsRepo);
         } else if (repoType.equals("binary")) {
             comandaRepo = new BinaryFileRepository<>(Path.of("comenzi.bin"));
