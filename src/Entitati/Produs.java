@@ -1,7 +1,11 @@
 package Entitati;
 
-import java.io.Serializable;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 
+import java.io.Serializable;
+@Entity
+@Table(name = "products")
 public class Produs extends Entitate implements Serializable {
 
     private String nume;
@@ -13,6 +17,10 @@ public class Produs extends Entitate implements Serializable {
         this.nume = nume;
         this.categorie = categorie;
         this.pret = pret;
+    }
+
+    public Produs() {
+        super();
     }
 
     public String getNume() {

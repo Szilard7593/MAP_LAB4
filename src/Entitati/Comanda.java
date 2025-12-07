@@ -1,12 +1,21 @@
 package Entitati;
 
+import jakarta.persistence.*;
+
 import java.util.ArrayList;
 import java.util.Date;
 import java.io.Serializable;
 import java.util.List;
-
+@Entity
+@Table(name = "orders")
 public class Comanda extends Entitate implements Serializable {
 
+    @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.MERGE)
+    @JoinTable(
+            name = "order_items",
+            joinColumns = @JoinColumn(name = "order_id"),
+            inverseJoinColumns = @JoinColumn(name = "product_id")
+    )
     public List<Produs> Produs;
     public Date livrare;
 
@@ -14,6 +23,11 @@ public class Comanda extends Entitate implements Serializable {
         super(ID);
         this.Produs = (Produs == null) ? new ArrayList<>() : Produs;
         this.livrare = livrare;
+    }
+    //obligat de hibernate
+    //TODO de ce?
+    public Comanda() {
+
     }
 
     public List<Produs> getProdus() {

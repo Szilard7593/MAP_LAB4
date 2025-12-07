@@ -1,9 +1,13 @@
 package Entitati;
 
+import jakarta.persistence.Id;
+import jakarta.persistence.MappedSuperclass;
+
 import java.io.Serializable;
 
+@MappedSuperclass
 public abstract class Entitate implements Serializable {
-
+    @Id
     public int ID;
 
     public Entitate(int ID) {
@@ -12,6 +16,7 @@ public abstract class Entitate implements Serializable {
         }
         this.ID = ID;
     }
+    public Entitate() {}
 
     public int getID() {
         return ID;
