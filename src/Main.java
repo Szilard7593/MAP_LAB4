@@ -25,41 +25,45 @@ public class Main {
         String repoType = props.getProperty("RepositoryComanda", "memory").toLowerCase();
         String repoType2 = props.getProperty("RepositoryProdus", "text").toLowerCase();
 
+        String appMode = props.getProperty("AppMode", "console").toLowerCase();
+
+        if (appMode.equals("console")) {
+
+            Repo<Produs> produsRepo = switch (repoType2) {
+                case "memory" -> new Repo<>();
+                case "binary" -> new BinaryFileRepository<>(Path.of(fileProdus));
+                case "text" -> new TextFileRepository(fileProdus);
+                case "database", "sql" -> new SQLRepository(fileProdus);
+                case "hibernate" -> new HibernateRepo<>(Produs.class);
+                default -> throw new IllegalArgumentException("Tip repo necunoscut pentru produse: " + repoType2);
+            };
+
+            Repo<Comanda> comandaRepo = switch (repoType) {
+                case "memory" -> new Repo<>();
+                case "binary" -> new BinaryFileRepository<>(Path.of(fileComanda));
+                case "database", "sql" -> new SQLRepository_C(fileProdus);
+                case "hibernate" -> new HibernateRepo<>(Comanda.class);
+                default -> throw new IllegalArgumentException("Tip repo necunoscut pentru comenzi: " + repoType);
+            };
+
+            if (produsRepo.size() < 100) {
+                utils.DataGenerator.generateRandomProducts(100, produsRepo);
+            }
+
+            if (comandaRepo.size() < 100) {
+                utils.DataGenerator.generateRandomOrders(100, comandaRepo, produsRepo);
+            }
 
 
-        Repo<Produs> produsRepo = switch (repoType2) {
-            case "memory" -> new Repo<>();
-            case "binary" -> new BinaryFileRepository<>(Path.of(fileProdus));
-            case "text" -> new TextFileRepository(fileProdus);
-            case "database", "sql" -> new SQLRepository(fileProdus);
-            case "hibernate" -> new HibernateRepo<>(Produs.class);
-            default -> throw new IllegalArgumentException("Tip repo necunoscut pentru produse: " + repoType2);
-        };
+            ServiceComanda serviceComanda = new ServiceComanda(comandaRepo);
+            ServiceProdus serviceProdus = new ServiceProdus(produsRepo);
 
-        Repo<Comanda> comandaRepo = switch (repoType) {
-            case "memory" -> new Repo<>();
-            case "binary" -> new BinaryFileRepository<>(Path.of(fileComanda));
-            case "database", "sql" -> new SQLRepository_C(fileProdus);
-            case "hibernate" -> new HibernateRepo<>(Comanda.class);
-            default -> throw new IllegalArgumentException("Tip repo necunoscut pentru comenzi: " + repoType );
-        };
-
-        if (produsRepo.size() < 100) {
-            // Dacă ai pus DataGenerator în pachetul Utils, va trebui să îi dai import
-            utils.DataGenerator.generateRandomProducts(100, produsRepo);
+            UI ui = new UI(serviceComanda, serviceProdus);
+            ui.start();
         }
-
-        if (comandaRepo.size() < 100) {
-            utils.DataGenerator.generateRandomOrders(100,comandaRepo,produsRepo);
+        else {
+            Application.launch(GUI.class);
         }
-
-
-        ServiceComanda serviceComanda = new ServiceComanda(comandaRepo);
-        ServiceProdus serviceProdus = new ServiceProdus(produsRepo);
-
-        UI ui = new UI(serviceComanda, serviceProdus);
-        ui.start();
-
 
 
         //Application.launch(GUI.class, args);

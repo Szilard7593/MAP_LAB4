@@ -221,7 +221,7 @@ public class UI {
         System.out.println("6.Update la o comanda");
         System.out.println("7.Stergere produs");
         System.out.println("8.Stergere comanda");
-        System.out.println("Rapoarte Sql");
+        System.out.println("9.Rapoarte Sql");
     }
 
     private void updateComanda() {

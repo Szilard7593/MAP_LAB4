@@ -239,18 +239,20 @@ public class GUI extends Application {
             System.out.println("Eroare properties: " + e.getMessage());
         }
 
-        String fileProdus = props.getProperty("Products", "produse.db"); // Acelasi fisier pt ambele!
+        String fileProdus = props.getProperty("Products", "produse.db");
         String repoType = props.getProperty("RepositoryProdus", "text").toLowerCase();
 
         // 1. Repo Produse
         Repo<Produs> produsRepo;
         if (repoType.contains("database") || repoType.contains("sql")) {
             produsRepo = new SQLRepository(fileProdus);
-            // Populare automata daca e gol
             if (produsRepo.size() == 0) utils.DataGenerator.generateRandomProducts(100, produsRepo);
         } else if (repoType.equals("binary")) {
             produsRepo = new BinaryFileRepository<>(Path.of(fileProdus));
-        } else {
+        }else if (repoType.equals("hibernate")) {
+            produsRepo = new HibernateRepo<>(Produs.class);
+        }
+        else {
             produsRepo = new TextFileRepository(fileProdus);
         }
 
@@ -262,6 +264,8 @@ public class GUI extends Application {
             if (comandaRepo.size() == 0) utils.DataGenerator.generateRandomOrders(50, comandaRepo, produsRepo);
         } else if (repoType.equals("binary")) {
             comandaRepo = new BinaryFileRepository<>(Path.of("comenzi.bin"));
+        }else if (repoType.equals("hibernate")) {
+            comandaRepo = new HibernateRepo<>(Comanda.class);
         } else {
             comandaRepo = new Repo<>();
         }
