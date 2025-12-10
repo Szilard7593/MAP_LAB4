@@ -44,9 +44,10 @@ public class Main {
                 case "binary" -> new BinaryFileRepository<>(Path.of(fileComanda));
                 case "database", "sql" -> new SQLRepository_C(fileProdus);
                 case "hibernate" -> new HibernateRepo<>(Comanda.class);
+                case "nosql", "redis" -> new RedisRepository<>(Comanda.class);
                 default -> throw new IllegalArgumentException("Tip repo necunoscut pentru comenzi: " + repoType);
             };
-            /*
+
             if (produsRepo.size() < 100) {
                 utils.DataGenerator.generateRandomProducts(100, produsRepo);
             }
@@ -55,7 +56,7 @@ public class Main {
                 utils.DataGenerator.generateRandomOrders(100, comandaRepo, produsRepo);
             }
 
-             */
+
 
             ServiceComanda serviceComanda = new ServiceComanda(comandaRepo);
             ServiceProdus serviceProdus = new ServiceProdus(produsRepo);

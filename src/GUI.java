@@ -101,8 +101,30 @@ public class GUI extends Application {
             }
         });
         btnDelete.setTextFill(Color.RED);
+        Button btnUpdate = new Button("Modifica");
+        btnUpdate.setOnAction(e -> {
+            Produs selected = tableProduse.getSelectionModel().getSelectedItem();
+            if (selected != null) {
+                try {
+                    int id = Integer.parseInt(txtId.getText());
+                    int pret = Integer.parseInt(txtPret.getText());
+                    String nume = txtNume.getText();
+                    String cat = txtCat.getText();
 
-        HBox controls = new HBox(10, txtId, txtNume, txtCat, txtPret, btnAdd, btnDelete);
+                    Produs update = new Produs(id, nume, cat, pret);
+                    serviceProdus.updateElement(update);
+                    refreshProduse();
+                    clearFields(txtId, txtNume, txtCat, txtPret);
+                } catch (NumberFormatException ex) {
+                    showAlert("Eroare", "Pretul sau ID-ul trebuie sa fie numere!");
+                }
+            } else {
+                showAlert("Atentie", "Selectati un produs din tabel pentru a modifica!");
+            }
+        });
+
+
+        HBox controls = new HBox(10, txtId, txtNume, txtCat, txtPret, btnAdd, btnDelete,btnUpdate);
         controls.setPadding(new Insets(20));
         controls.setSpacing(10);
 
@@ -158,6 +180,7 @@ public class GUI extends Application {
                 showAlert("Eroare", "Date invalide: " + ex.getMessage());
             }
         });
+        btnAdd.setTextFill(Color.BLUE);
         Button delete = new Button("Sterge Selectia");
         delete.setOnAction(e -> {
             try {
@@ -170,8 +193,51 @@ public class GUI extends Application {
                 showAlert("Eroare", "Date invalide: " + ex.getMessage());
             }
         });
+        delete.setTextFill(Color.RED);
 
-        HBox controls = new HBox(10, txtId, txtProduseIds, btnAdd,delete);
+        Button btnUpdate = new Button("Modifica Comanda");
+        btnUpdate.setOnAction(e -> {
+            Comanda selected = tableComenzi.getSelectionModel().getSelectedItem();
+            if (selected != null) {
+                try {
+                    int id = selected.getID();
+
+                    String[] ids = txtProduseIds.getText().split(",");
+                    List<Produs> produseNoi = new ArrayList<>();
+
+                    for (String sId : ids) {
+                        if (!sId.trim().isEmpty()) {
+                            Produs p = serviceProdus.findById(Integer.parseInt(sId.trim()));
+                            if (p != null) {
+                                produseNoi.add(p);
+                            }
+                        }
+                    }
+
+                    if (produseNoi.isEmpty()) {
+                        showAlert("Eroare", "Nu ati introdus ID-uri de produse valide!");
+                        return;
+                    }
+
+                    Comanda comandaActualizata = new Comanda(id, produseNoi, selected.getLivrare());
+
+                    serviceComanda.updateComanda(comandaActualizata);
+
+                    // 5. Refresh UI
+                    refreshComenzi();
+                    txtId.clear();
+                    txtProduseIds.clear();
+
+                } catch (Exception ex) {
+                    showAlert("Eroare", "Date invalide: " + ex.getMessage());
+                }
+            } else {
+                showAlert("Atentie", "Selectati o comanda din tabel pentru a o modifica!");
+            }
+        });
+        btnUpdate.setTextFill(Color.GREEN);
+
+        HBox controls = new HBox(10, txtId, txtProduseIds, btnAdd,delete,btnUpdate);
         controls.setPadding(new Insets(20));
 
         VBox layout = new VBox(10, tableComenzi, controls);
@@ -271,7 +337,9 @@ public class GUI extends Application {
             comandaRepo = new BinaryFileRepository<>(Path.of("comenzi.bin"));
         }else if (repoType2.equals("hibernate")) {
             comandaRepo = new HibernateRepo<>(Comanda.class);
-        } else {
+        } else if (repoType.equals("redis")) {
+            comandaRepo = new RedisRepository<>(Comanda.class);
+        }else {
             comandaRepo = new Repo<>();
         }
 
