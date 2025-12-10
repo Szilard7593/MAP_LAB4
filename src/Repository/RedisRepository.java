@@ -17,10 +17,8 @@ public class RedisRepository<T extends Entitate> extends Repo<T> {
 
     public RedisRepository(Class<T> type) {
         this.type = type;
-        // Connect to local Redis on standard port 6379
         this.jedisPool = new JedisPool("localhost", 6379);
         this.gson = new Gson();
-        // We use a prefix for keys, e.g., "Produs:1", "Produs:2"
         this.tableName = type.getSimpleName();
     }
 
@@ -33,7 +31,6 @@ public class RedisRepository<T extends Entitate> extends Repo<T> {
                 throw new IdDuplicatExceptie("Elementul cu ID " + element.getID() + " exista deja.");
             }
 
-            // Convert object -> JSON String
             String jsonValue = gson.toJson(element);
             jedis.set(key, jsonValue);
         }
@@ -51,7 +48,6 @@ public class RedisRepository<T extends Entitate> extends Repo<T> {
     public void updateElement(T element) {
         try (Jedis jedis = jedisPool.getResource()) {
             String key = tableName + ":" + element.getID();
-            // In Redis, "Update" is just "Set" again (overwrite)
             String jsonValue = gson.toJson(element);
             jedis.set(key, jsonValue);
         }
@@ -65,7 +61,6 @@ public class RedisRepository<T extends Entitate> extends Repo<T> {
 
             if (json == null) return null;
 
-            // Convert JSON String -> Object
             return gson.fromJson(json, type);
         }
     }
@@ -74,7 +69,6 @@ public class RedisRepository<T extends Entitate> extends Repo<T> {
     public ArrayList<T> getAll() {
         ArrayList<T> list = new ArrayList<>();
         try (Jedis jedis = jedisPool.getResource()) {
-            // Find all keys starting with "Produs:*"
             Set<String> keys = jedis.keys(tableName + ":*");
 
             for (String key : keys) {

@@ -3,10 +3,12 @@ package Repository;
 import Entitati.Comanda;
 import Entitati.Produs;
 import Exceptii.IdDuplicatExceptie;
-
+import java.text.SimpleDateFormat;
 import java.sql.*;
+import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class SQLRepository_C extends Repo<Comanda> {
     private final String dbUrl;
@@ -20,14 +22,11 @@ public class SQLRepository_C extends Repo<Comanda> {
         try (Connection conn = DriverManager.getConnection(dbUrl);
              Statement stmt = conn.createStatement()) {
 
-            // 1. Table for Orders
-            // We store the date as a LONG (timestamp)
             String sqlOrders = "CREATE TABLE IF NOT EXISTS orders (" +
                     "id INTEGER PRIMARY KEY, " +
                     "livrare INTEGER)";
             stmt.execute(sqlOrders);
 
-            // 2. Junction table linking Orders to Products
             String sqlOrderItems = "CREATE TABLE IF NOT EXISTS order_items (" +
                     "order_id INTEGER, " +
                     "product_id INTEGER, " +
@@ -46,16 +45,14 @@ public class SQLRepository_C extends Repo<Comanda> {
         String insertItem = "INSERT INTO order_items(order_id, product_id) VALUES(?,?)";
 
         try (Connection conn = DriverManager.getConnection(dbUrl)) {
-            // Check for duplicates first (naive check or catch exception)
             if (exists(c.getID())) {
                 throw new IdDuplicatExceptie("Comanda exista deja.");
             }
 
-            conn.setAutoCommit(false); // Start transaction
+            conn.setAutoCommit(false);
 
             try (PreparedStatement pstmtOrder = conn.prepareStatement(insertOrder)) {
                 pstmtOrder.setInt(1, c.getID());
-                // Handle null date
                 if (c.getLivrare() != null) {
                     pstmtOrder.setLong(2, c.getLivrare().getTime());
                 } else {
@@ -64,7 +61,6 @@ public class SQLRepository_C extends Repo<Comanda> {
                 pstmtOrder.executeUpdate();
             }
 
-            // Insert all products in this order
             try (PreparedStatement pstmtItem = conn.prepareStatement(insertItem)) {
                 for (Produs p : c.getProdus()) {
                     pstmtItem.setInt(1, c.getID());
@@ -74,7 +70,7 @@ public class SQLRepository_C extends Repo<Comanda> {
                 pstmtItem.executeBatch();
             }
 
-            conn.commit(); // Commit transaction
+            conn.commit();
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -106,7 +102,6 @@ public class SQLRepository_C extends Repo<Comanda> {
 
     @Override
     public void updateElement(Comanda c) {
-        // Update involves: Update Date -> Delete old items -> Insert new items
         String updateOrder = "UPDATE orders SET livrare = ? WHERE id = ?";
         String deleteOldItems = "DELETE FROM order_items WHERE order_id = ?";
         String insertNewItem = "INSERT INTO order_items(order_id, product_id) VALUES(?,?)";
@@ -114,7 +109,6 @@ public class SQLRepository_C extends Repo<Comanda> {
         try (Connection conn = DriverManager.getConnection(dbUrl)) {
             conn.setAutoCommit(false);
 
-            // 1. Update Date
             try (PreparedStatement pstmt = conn.prepareStatement(updateOrder)) {
                 if (c.getLivrare() != null) {
                     pstmt.setLong(1, c.getLivrare().getTime());
@@ -194,8 +188,6 @@ public class SQLRepository_C extends Repo<Comanda> {
         return list;
     }
 
-    // Helper method to fetch full Product objects for an Order
-    // Uses a JOIN to get product details from the 'products' table
     private List<Produs> getProductsForOrder(int orderId, Connection conn) throws SQLException {
         List<Produs> produse = new ArrayList<>();
         String sql = "SELECT p.* FROM products p " +
@@ -238,8 +230,66 @@ public class SQLRepository_C extends Repo<Comanda> {
         return 0;
     }
 
-    // RAPORT 1: Prodse pe categorii
+    // RAPORT 1: Produse pe categorii
+    // Aceasta este deja cea mai simplă formă posibilă pentru Streams.
     public ArrayList<String> raportCategorii() {
+        return getAll().stream()
+                .flatMap(c -> c.getProdus().stream())
+                .collect(Collectors.groupingBy(Produs::getCategorie, Collectors.counting()))
+                .entrySet().stream()
+                .sorted((e1, e2) -> Long.compare(e2.getValue(), e1.getValue())) // Sortăm după număr (descrescător)
+                .map(e -> "Categoria " + e.getKey() + ": " + e.getValue() + " produse")
+                .collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    // RAPORT 2: Luni profitabile (SIMPLIFICAT)
+    public ArrayList<String> raportLuni() {
+        SimpleDateFormat sdf = new SimpleDateFormat("MM");
+
+        return getAll().stream()
+                .filter(c -> c.getLivrare() != null)
+                // 1. Grupăm simplu: Luna -> Lista de Comenzi
+                .collect(Collectors.groupingBy(c -> sdf.format(c.getLivrare())))
+                .entrySet().stream()
+                // 2. Sortăm direct cheile (lunile) calculând suma pe loc
+                .sorted((e1, e2) -> {
+                    int incasari1 = e1.getValue().stream().flatMap(c -> c.getProdus().stream()).mapToInt(Produs::getPret).sum();
+                    int incasari2 = e2.getValue().stream().flatMap(c -> c.getProdus().stream()).mapToInt(Produs::getPret).sum();
+                    return Integer.compare(incasari2, incasari1); // Descrescător
+                })
+                // 3. Construim textul final
+                .map(e -> {
+                    String luna = e.getKey();
+                    int nrComenzi = e.getValue().size();
+                    int total = e.getValue().stream().flatMap(c -> c.getProdus().stream()).mapToInt(Produs::getPret).sum();
+                    return "Luna " + luna + ": " + nrComenzi + " comenzi, Incasari: " + total + " RON";
+                })
+                .collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    // RAPORT 3: Top Produse (SIMPLIFICAT)
+    public ArrayList<String> raportProduse() {
+        return getAll().stream()
+                .flatMap(c -> c.getProdus().stream())
+                // 1. Grupăm simplu: ID Produs -> Lista de apariții ale produsului
+                .collect(Collectors.groupingBy(Produs::getID))
+                .entrySet().stream()
+                // 2. Sortăm calculând suma totală pe loc
+                .sorted((e1, e2) -> {
+                    int total1 = e1.getValue().stream().mapToInt(Produs::getPret).sum();
+                    int total2 = e2.getValue().stream().mapToInt(Produs::getPret).sum();
+                    return Integer.compare(total2, total1);
+                })
+                // 3. Afișăm (luăm numele din primul element al listei)
+                .map(e -> {
+                    String nume = e.getValue().get(0).getNume(); // Luăm numele de la prima apariție
+                    int total = e.getValue().stream().mapToInt(Produs::getPret).sum();
+                    return "Produs: " + nume + " -> Incasari: " + total + " RON";
+                })
+                .collect(Collectors.toCollection(ArrayList::new));
+    }
+    /*
+     public ArrayList<String> raportCategorii() {
         ArrayList<String> linii = new ArrayList<>();
         String sql = "SELECT p.categorie, COUNT(oi.product_id) as nr " +
                 "FROM order_items oi " +
@@ -315,4 +365,5 @@ public class SQLRepository_C extends Repo<Comanda> {
         }
         return linii;
     }
+     */
 }

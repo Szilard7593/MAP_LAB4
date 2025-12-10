@@ -1,5 +1,4 @@
 
-
 import Entitati.Comanda;
 import Entitati.Produs;
 import Repository.*;
@@ -15,6 +14,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 
 import java.io.FileInputStream;
@@ -29,17 +29,14 @@ public class GUI extends Application {
     private ServiceProdus serviceProdus;
     private ServiceComanda serviceComanda;
 
-    // Tabelele grafice
     private TableView<Produs> tableProduse = new TableView<>();
     private TableView<Comanda> tableComenzi = new TableView<>();
-    private TextArea textRapoarte = new TextArea();
+    private  TextArea textRapoarte = new TextArea();
 
     @Override
     public void start(Stage stage) {
-        // 1. Inițializăm serviciile (la fel ca in Main, dar pentru GUI)
         initServices();
 
-        // 2. Construim Tab-urile
         TabPane tabPane = new TabPane();
 
         Tab tab1 = new Tab("Produse", createProduseLayout());
@@ -53,15 +50,14 @@ public class GUI extends Application {
 
         tabPane.getTabs().addAll(tab1, tab2, tab3);
 
-        // 3. Scena principală
         Scene scene = new Scene(tabPane, 900, 600);
-        stage.setTitle("Magazin Management (JavaFX)");
+        stage.setTitle("Magazin");
         stage.setScene(scene);
         stage.show();
     }
 
     private VBox createProduseLayout() {
-        // Coloane Tabel
+
         TableColumn<Produs, Integer> colId = new TableColumn<>("ID");
         colId.setCellValueFactory(new PropertyValueFactory<>("ID"));
 
@@ -77,7 +73,6 @@ public class GUI extends Application {
         tableProduse.getColumns().addAll(colId, colNume, colCat, colPret);
         refreshProduse();
 
-        // Formular Adaugare
         TextField txtId = new TextField(); txtId.setPromptText("ID");
         TextField txtNume = new TextField(); txtNume.setPromptText("Nume");
         TextField txtCat = new TextField(); txtCat.setPromptText("Categorie");
@@ -95,6 +90,7 @@ public class GUI extends Application {
                 showAlert("Eroare", "Date invalide: " + ex.getMessage());
             }
         });
+        btnAdd.setTextFill(Color.BLUE);
 
         Button btnDelete = new Button("Sterge Selectia");
         btnDelete.setOnAction(e -> {
@@ -104,23 +100,24 @@ public class GUI extends Application {
                 refreshProduse();
             }
         });
+        btnDelete.setTextFill(Color.RED);
 
         HBox controls = new HBox(10, txtId, txtNume, txtCat, txtPret, btnAdd, btnDelete);
-        controls.setPadding(new Insets(10));
+        controls.setPadding(new Insets(20));
+        controls.setSpacing(10);
 
         VBox layout = new VBox(10, tableProduse, controls);
-        layout.setPadding(new Insets(10));
+        layout.setPadding(new Insets(50));
         return layout;
     }
-
     private VBox createComenziLayout() {
+
         TableColumn<Comanda, Integer> colId = new TableColumn<>("ID Comanda");
         colId.setCellValueFactory(new PropertyValueFactory<>("ID"));
 
         TableColumn<Comanda, String> colData = new TableColumn<>("Data");
         colData.setCellValueFactory(new PropertyValueFactory<>("livrare"));
 
-        // Coloana speciala pentru a arata produsele din comanda
         TableColumn<Comanda, String> colProduse = new TableColumn<>("Produse");
         colProduse.setCellValueFactory(cellData -> {
             Comanda c = cellData.getValue();
@@ -128,9 +125,9 @@ public class GUI extends Application {
         });
 
         tableComenzi.getColumns().addAll(colId, colData, colProduse);
+        tableComenzi.setStyle("-fx-alignment: CENTER;");
         refreshComenzi();
 
-        // Controale
         TextField txtId = new TextField(); txtId.setPromptText("ID Comanda");
         TextField txtProduseIds = new TextField();
         txtProduseIds.setPromptText("ID-uri Produse (ex: 1,5,10)");
@@ -161,12 +158,24 @@ public class GUI extends Application {
                 showAlert("Eroare", "Date invalide: " + ex.getMessage());
             }
         });
+        Button delete = new Button("Sterge Selectia");
+        delete.setOnAction(e -> {
+            try {
+                Comanda selected = tableComenzi.getSelectionModel().getSelectedItem();
+                if (selected != null) {
+                    serviceComanda.deleteComandaByid(selected.getID());
+                    refreshComenzi();
+                }
+            } catch (Exception ex) {
+                showAlert("Eroare", "Date invalide: " + ex.getMessage());
+            }
+        });
 
-        HBox controls = new HBox(10, txtId, txtProduseIds, btnAdd);
-        controls.setPadding(new Insets(10));
+        HBox controls = new HBox(10, txtId, txtProduseIds, btnAdd,delete);
+        controls.setPadding(new Insets(20));
 
         VBox layout = new VBox(10, tableComenzi, controls);
-        layout.setPadding(new Insets(10));
+        layout.setPadding(new Insets(50));
         return layout;
     }
 
@@ -236,6 +245,7 @@ public class GUI extends Application {
 
         String fileProdus = props.getProperty("Products", "produse.db");
         String repoType = props.getProperty("RepositoryProdus", "text").toLowerCase();
+        String repoType2 = props.getProperty("RepositoryComanda", "text").toLowerCase();
 
         Repo<Produs> produsRepo;
         if (repoType.contains("database") || repoType.contains("sql")) {
@@ -246,17 +256,20 @@ public class GUI extends Application {
         }else if (repoType.equals("hibernate")) {
             produsRepo = new HibernateRepo<>(Produs.class);
         }
+        else if (repoType.equals("redis")) {
+            produsRepo = new RedisRepository<>(Produs.class);
+        }
         else {
             produsRepo = new TextFileRepository(fileProdus);
         }
 
         Repo<Comanda> comandaRepo;
-        if (repoType.contains("database") || repoType.contains("sql")) {
+        if (repoType2.contains("database") || repoType2.contains("sql")) {
             comandaRepo = new Repository.SQLRepository_C(fileProdus);
-            if (comandaRepo.size() == 0) utils.DataGenerator.generateRandomOrders(50, comandaRepo, produsRepo);
-        } else if (repoType.equals("binary")) {
+            if (comandaRepo.size() == 0) utils.DataGenerator.generateRandomOrders(100, comandaRepo, produsRepo);
+        }else if (repoType2.equals("binary")) {
             comandaRepo = new BinaryFileRepository<>(Path.of("comenzi.bin"));
-        }else if (repoType.equals("hibernate")) {
+        }else if (repoType2.equals("hibernate")) {
             comandaRepo = new HibernateRepo<>(Comanda.class);
         } else {
             comandaRepo = new Repo<>();

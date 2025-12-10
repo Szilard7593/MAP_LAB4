@@ -18,7 +18,6 @@ public class SQLRepository extends Repo<Produs> {
     private void initTable() {
         try (Connection conn = DriverManager.getConnection(dbUrl);
              Statement stmt = conn.createStatement()) {
-            // Create table if it doesn't exist
             String sql = "CREATE TABLE IF NOT EXISTS products (" +
                     "id INTEGER PRIMARY KEY, " +
                     "nume TEXT, " +
@@ -43,7 +42,6 @@ public class SQLRepository extends Repo<Produs> {
             pstmt.executeUpdate();
 
         } catch (SQLException e) {
-            // Check for primary key constraint violation (duplicate ID)
             if (e.getMessage().contains("UNIQUE constraint failed") ||
                     e.getMessage().contains("PRIMARY KEY constraint failed")) {
                 throw new IdDuplicatExceptie("Produs cu acest ID exista deja in baza de date.");

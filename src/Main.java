@@ -46,7 +46,7 @@ public class Main {
                 case "hibernate" -> new HibernateRepo<>(Comanda.class);
                 default -> throw new IllegalArgumentException("Tip repo necunoscut pentru comenzi: " + repoType);
             };
-
+            /*
             if (produsRepo.size() < 100) {
                 utils.DataGenerator.generateRandomProducts(100, produsRepo);
             }
@@ -55,6 +55,7 @@ public class Main {
                 utils.DataGenerator.generateRandomOrders(100, comandaRepo, produsRepo);
             }
 
+             */
 
             ServiceComanda serviceComanda = new ServiceComanda(comandaRepo);
             ServiceProdus serviceProdus = new ServiceProdus(produsRepo);

@@ -13,7 +13,6 @@ import java.util.concurrent.TimeUnit;
 public class DataGenerator {
 
     public static void generateRandomProducts(int count, Repo<Produs> repo) {
-        // Dacă baza de date are deja date suficiente, nu mai generăm altele
         if (repo.size() >= count) {
             System.out.println("Baza de date contine deja date (" + repo.size() + " produse). Se omite generarea.");
             return;
@@ -23,23 +22,18 @@ public class DataGenerator {
         System.out.println("Se genereaza " + count + " produse folosind JavaFaker...");
 
         for (int i = 1; i <= count; i++) {
-            // Generăm date realiste
             String nume = faker.commerce().productName();
             String categorie = faker.commerce().department();
 
-            // Faker generează prețul ca String, deci îl convertim, sau folosim numberBetween
             int pret = faker.number().numberBetween(10, 5000);
 
             try {
-                // Presupunem că ID-urile sunt secvențiale pentru simplitate
-                // Într-un scenariu real, am căuta max(id) din baza de date + 1
                 int id = repo.size() + 1;
 
                 Produs p = new Produs(id, nume, categorie, pret);
                 repo.addElement(p);
 
             } catch (IdDuplicatExceptie e) {
-                // Dacă generăm un ID care există (puțin probabil cu logica de sus), îl ignorăm
                 System.out.println("Conflict ID la generare: " + e.getMessage());
             }
         }
@@ -62,24 +56,18 @@ public class DataGenerator {
 
         for (int i = 1; i <= count; i++) {
             try {
-                // 1. Generam un ID secvential
                 int idComanda = repoComanda.size() + 1;
 
-                // 2. Generam o data aleatorie in trecut (ex: ultimele 30 zile)
-                java.util.Date dataLivrare = faker.date().past(90, TimeUnit.DAYS);
+                java.util.Date dataLivrare = faker.date().past(360, TimeUnit.DAYS);
 
-                // 3. Alegem produse aleatorii pentru aceasta comanda
                 List<Produs> produseComanda = new ArrayList<>();
-                // Fiecare comanda va avea intre 1 si 5 produse
                 int nrProduse = faker.number().numberBetween(1, 6);
 
                 for (int j = 0; j < nrProduse; j++) {
-                    // Alegem un index random din lista de produse existente
                     int indexProdus = faker.number().numberBetween(0, toateProdusele.size());
                     produseComanda.add(toateProdusele.get(indexProdus));
                 }
 
-                // 4. Cream si salvam comanda
                 Comanda comanda = new Comanda(idComanda, produseComanda, dataLivrare);
                 repoComanda.addElement(comanda);
 

@@ -26,6 +26,8 @@ public class Comanda extends Entitate implements Serializable {
     }
     //obligat de hibernate
     //TODO de ce?
+    //Pentru Hibernate foloseste reflection, ceea ce cere un constructor fara argumente
+    //
     public Comanda() {
 
     }
