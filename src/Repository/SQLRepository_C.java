@@ -230,8 +230,7 @@ public class SQLRepository_C extends Repo<Comanda> {
         return 0;
     }
 
-    // RAPORT 1: Produse pe categorii
-    // Aceasta este deja cea mai simplă formă posibilă pentru Streams.
+    //  Produse pe categorii
     public ArrayList<String> raportCategorii() {
         return getAll().stream()
                 .flatMap(c -> c.getProdus().stream())
@@ -242,22 +241,19 @@ public class SQLRepository_C extends Repo<Comanda> {
                 .collect(Collectors.toCollection(ArrayList::new));
     }
 
-    // RAPORT 2: Luni profitabile (SIMPLIFICAT)
+    // Luni profitabile
     public ArrayList<String> raportLuni() {
         SimpleDateFormat sdf = new SimpleDateFormat("MM");
 
         return getAll().stream()
                 .filter(c -> c.getLivrare() != null)
-                // 1. Grupăm simplu: Luna -> Lista de Comenzi
                 .collect(Collectors.groupingBy(c -> sdf.format(c.getLivrare())))
                 .entrySet().stream()
-                // 2. Sortăm direct cheile (lunile) calculând suma pe loc
                 .sorted((e1, e2) -> {
                     int incasari1 = e1.getValue().stream().flatMap(c -> c.getProdus().stream()).mapToInt(Produs::getPret).sum();
                     int incasari2 = e2.getValue().stream().flatMap(c -> c.getProdus().stream()).mapToInt(Produs::getPret).sum();
                     return Integer.compare(incasari2, incasari1); // Descrescător
                 })
-                // 3. Construim textul final
                 .map(e -> {
                     String luna = e.getKey();
                     int nrComenzi = e.getValue().size();
@@ -267,20 +263,17 @@ public class SQLRepository_C extends Repo<Comanda> {
                 .collect(Collectors.toCollection(ArrayList::new));
     }
 
-    // RAPORT 3: Top Produse (SIMPLIFICAT)
+    // Top produse
     public ArrayList<String> raportProduse() {
         return getAll().stream()
                 .flatMap(c -> c.getProdus().stream())
-                // 1. Grupăm simplu: ID Produs -> Lista de apariții ale produsului
                 .collect(Collectors.groupingBy(Produs::getID))
                 .entrySet().stream()
-                // 2. Sortăm calculând suma totală pe loc
                 .sorted((e1, e2) -> {
                     int total1 = e1.getValue().stream().mapToInt(Produs::getPret).sum();
                     int total2 = e2.getValue().stream().mapToInt(Produs::getPret).sum();
                     return Integer.compare(total2, total1);
                 })
-                // 3. Afișăm (luăm numele din primul element al listei)
                 .map(e -> {
                     String nume = e.getValue().get(0).getNume(); // Luăm numele de la prima apariție
                     int total = e.getValue().stream().mapToInt(Produs::getPret).sum();
